@@ -670,9 +670,14 @@
         }
 
         function formatDate(dateString) {
+            // 시간대 문제 해결: UTC 시간을 한국 시간으로 변환
             const date = new Date(dateString);
+            // UTC 시간이면 한국 시간(UTC+9)으로 변환
+            const kstOffset = 9 * 60 * 60 * 1000; // 9시간을 밀리초로
+            const dateKST = new Date(date.getTime() + kstOffset);
+            
             const now = new Date();
-            const diff = now - date;
+            const diff = now - dateKST;
             const seconds = Math.floor(diff / 1000);
             const minutes = Math.floor(seconds / 60);
             const hours = Math.floor(minutes / 60);

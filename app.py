@@ -6,7 +6,7 @@ from flask import Flask, render_template, request, jsonify, redirect, url_for
 from flask_cors import CORS
 import sqlite3
 import os
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 
 app = Flask(__name__)
 CORS(app)
@@ -133,10 +133,14 @@ def create_post():
     conn = get_db_connection()
     cursor = conn.cursor()
     
+    # 한국 시간대 (UTC+9)
+    kst = timezone(timedelta(hours=9))
+    now_kst = datetime.now(kst)
+    
     cursor.execute('''
         INSERT INTO posts (title, content, author, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?)
-    ''', (title, content, author, datetime.now(), datetime.now()))
+    ''', (title, content, author, now_kst, now_kst))
     
     conn.commit()
     post_id = cursor.lastrowid
@@ -158,11 +162,15 @@ def update_post(post_id):
     conn = get_db_connection()
     cursor = conn.cursor()
     
+    # 한국 시간대 (UTC+9)
+    kst = timezone(timedelta(hours=9))
+    now_kst = datetime.now(kst)
+    
     cursor.execute('''
         UPDATE posts 
         SET title = ?, content = ?, updated_at = ?
         WHERE id = ?
-    ''', (title, content, datetime.now(), post_id))
+    ''', (title, content, now_kst, post_id))
     
     conn.commit()
     
